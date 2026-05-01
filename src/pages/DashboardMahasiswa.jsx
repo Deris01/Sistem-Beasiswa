@@ -8,6 +8,9 @@ export default function DashboardMahasiswa() {
   const [message, setMessage] = useState('');
   const [statusAkhir, setStatusAkhir] = useState('Pending');
   
+  // 1. STATE BARU UNTUK CATATAN
+  const [catatan, setCatatan] = useState(''); 
+  
   const userId = localStorage.getItem('user_id');
   const navigate = useNavigate();
 
@@ -16,13 +19,17 @@ export default function DashboardMahasiswa() {
     if (!userId) return;
 
     const { data, error } = await supabase
-      .from('pengajuan_beasiswa') // SAMAKAN NAMA TABELNYA
-      .select('status_akhir')
-      .eq('mahasiswa_id', userId) // GUNAKAN mahasiswa_id SESUAI TABEL
-      .maybeSingle(); // Menggunakan maybeSingle agar tidak error jika data belum ada
+      .from('pengajuan_beasiswa')
+      .select('status_akhir, catatan_admin') // 2. TAMBAHKAN KOLOM CATATAN DI SINI
+      .eq('mahasiswa_id', userId)
+      .maybeSingle();
 
     if (data) {
       setStatusAkhir(data.status_akhir);
+      // 3. JIKA ADA CATATAN, SIMPAN KE STATE
+      if (data.catatan_admin) {
+        setCatatan(data.catatan_admin);
+      }
     }
   };
 
@@ -54,7 +61,7 @@ export default function DashboardMahasiswa() {
     } else {
       setMessage('Pengajuan berhasil dikirim! Tunggu verifikasi admin.');
       setLink('');
-      fetchStatus(); // PANGGIL ULANG STATUS SETELAH INSERT
+      fetchStatus(); 
     }
     setIsLoading(false);
   };
@@ -151,6 +158,18 @@ export default function DashboardMahasiswa() {
               {message}
             </div>
           )}
+
+          {/* 4. BLOK UI UNTUK MENAMPILKAN CATATAN ADMIN */}
+          {catatan && (
+            <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3">
+              <div className="mt-1 w-2 h-2 rounded-full bg-amber-500 flex-shrink-0"></div>
+              <div>
+                <h4 className="text-xs font-bold text-amber-800 uppercase tracking-wider mb-1">Catatan Evaluasi Admin</h4>
+                <p className="text-sm text-amber-900 font-medium">{catatan}</p>
+              </div>
+            </div>
+          )}
+          
         </div>
         
         <p className="text-center mt-10 text-slate-400 text-xs font-bold tracking-widest uppercase opacity-60">
