@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 
 export default function DashboardAdmin() {
   const [list, setList] = useState([]);
-  // 1. STATE UNTUK MENYIMPAN INPUT CATATAN SEMENTARA
   const [catatanInput, setCatatanInput] = useState({});
   const navigate = useNavigate();
 
@@ -22,16 +21,13 @@ export default function DashboardAdmin() {
   };
 
   const fetchPengajuan = async () => {
-    // Tanda '*' sudah otomatis mengambil kolom catatan_admin
     const { data } = await supabase
       .from('pengajuan_beasiswa')
       .select('*, users(nama_lengkap)');
     setList(data || []);
   };
 
-  // 2. FUNGSI UPDATE STATUS SEKARANG MEMBAWA DATA CATATAN
   const updateStatus = async (id, status) => {
-    // Ambil catatan dari state input, jika kosong gunakan string kosong
     const catatan = catatanInput[id] !== undefined ? catatanInput[id] : ''; 
     
     const { error } = await supabase
@@ -44,13 +40,12 @@ export default function DashboardAdmin() {
 
     if (!error) {
       alert(`Status berhasil diubah menjadi ${status}`);
-      fetchPengajuan(); // Refresh tabel
+      fetchPengajuan(); 
     } else {
       alert('Gagal mengupdate status: ' + error.message);
     }
   };
 
-  // 3. FUNGSI UNTUK MENANGANI PERUBAHAN TEKS PADA INPUT CATATAN
   const handleCatatanChange = (id, value) => {
     setCatatanInput(prev => ({
       ...prev,

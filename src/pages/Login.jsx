@@ -10,7 +10,6 @@ export default function Login() {
   const handleLogin = async (e) => {
     e.preventDefault();
     
-    // Query ke tabel users
     const { data, error } = await supabase
       .from('users')
       .select('*')
@@ -21,11 +20,9 @@ export default function Login() {
     if (error || !data) {
       alert('Email atau Password salah!');
     } else {
-      // Simpan data user ke localStorage agar sistem tahu siapa yang login
       localStorage.setItem('user_role', data.role);
       localStorage.setItem('user_id', data.id);
 
-      // Arahkan sesuai role
       if (data.role === 'Admin') {
         navigate('/admin');
       } else {

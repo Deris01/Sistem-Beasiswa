@@ -8,25 +8,22 @@ export default function DashboardMahasiswa() {
   const [message, setMessage] = useState('');
   const [statusAkhir, setStatusAkhir] = useState('Pending');
   
-  // 1. STATE BARU UNTUK CATATAN
   const [catatan, setCatatan] = useState(''); 
   
   const userId = localStorage.getItem('user_id');
   const navigate = useNavigate();
 
-  // FUNGSI UNTUK AMBIL STATUS DARI DATABASE
   const fetchStatus = async () => {
     if (!userId) return;
 
     const { data, error } = await supabase
       .from('pengajuan_beasiswa')
-      .select('status_akhir, catatan_admin') // 2. TAMBAHKAN KOLOM CATATAN DI SINI
+      .select('status_akhir, catatan_admin') 
       .eq('mahasiswa_id', userId)
       .maybeSingle();
 
     if (data) {
       setStatusAkhir(data.status_akhir);
-      // 3. JIKA ADA CATATAN, SIMPAN KE STATE
       if (data.catatan_admin) {
         setCatatan(data.catatan_admin);
       }
@@ -36,7 +33,6 @@ export default function DashboardMahasiswa() {
   useEffect(() => {
     fetchStatus();
     
-    // Proteksi Route
     const role = localStorage.getItem('user_role');
     if (!role || role !== 'Mahasiswa') {
       navigate('/'); 
@@ -82,8 +78,7 @@ export default function DashboardMahasiswa() {
           </div>
           <button 
             onClick={handleLogout} 
-            className="group flex items-center gap-2 px-6 py-2.5 bg-white/80 backdrop-blur-md border border-red-100 text-red-600 rounded-2xl hover:bg-red-600 hover:text-white transition-all duration-300 font-bold shadow-sm"
-          >
+            className="group flex items-center gap-2 px-6 py-2.5 bg-white/80 backdrop-blur-md border border-red-100 text-red-600 rounded-2xl hover:bg-red-600 hover:text-white transition-all duration-300 font-bold shadow-sm">
             <span>Keluar</span>
           </button>
         </div>
@@ -159,7 +154,7 @@ export default function DashboardMahasiswa() {
             </div>
           )}
 
-          {/* 4. BLOK UI UNTUK MENAMPILKAN CATATAN ADMIN */}
+          {/* BLOK UI UNTUK MENAMPILKAN CATATAN ADMIN */}
           {catatan && (
             <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl flex items-start gap-3">
               <div className="mt-1 w-2 h-2 rounded-full bg-amber-500 flex-shrink-0"></div>
